@@ -50,7 +50,7 @@ a{color:inherit;text-decoration:none}button,.btn{font:inherit;cursor:pointer;bor
 .contas .on-error{color:var(--rd);border-color:rgba(255,59,107,.7);box-shadow:0 0 16px rgba(255,59,107,.25)}
 .contas .on-working .dot,.contas .on-waiting_user .dot,.contas .on-error .dot{box-shadow:0 0 8px currentColor}
 @keyframes pulsaAmb{0%{box-shadow:0 0 0 0 rgba(212,175,55,.5)}70%{box-shadow:0 0 0 9px rgba(212,175,55,0)}100%{box-shadow:0 0 0 0 rgba(212,175,55,0)}}
-.abas{display:flex;border:1px solid var(--bd);border-radius:10px;overflow:hidden;background:rgba(5,8,17,.5)}
+.abas{display:flex;flex:none;border:1px solid var(--bd);border-radius:10px;overflow:hidden;background:rgba(5,8,17,.5)}
 .abas button{font-family:Orbitron,sans-serif;font-weight:600;font-size:12.5px;letter-spacing:.14em;padding:11px 18px;color:var(--mu)}
 .abas button:hover{color:var(--wh)}.abas button.on{background:rgba(0,240,255,.16);color:var(--cy);box-shadow:inset 0 -2px 0 var(--cy);font-weight:800}
 .sair{border:1px solid rgba(0,240,255,.45);color:var(--wh);background:rgba(0,240,255,.07);border-radius:9px;padding:9px 18px;font-size:14px;font-weight:600}.sair:hover{background:rgba(0,240,255,.16)}
@@ -257,8 +257,8 @@ a{color:inherit;text-decoration:none}button,.btn{font:inherit;cursor:pointer;bor
 .passante{pointer-events:none}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 @media (prefers-reduced-motion:reduce){.bot-g:hover .hov{transform:none}}
-@media (max-width:1500px){#topo{gap:12px;padding:0 12px}#topo .wm{display:none}#topo .titulo{font-size:17px}.contas{gap:6px}.contas span{padding:0 10px;font-size:13px}.abas button{padding:10px 12px}}
-@media (max-width:1250px){#topo .vsep,#topo .vivo>span:not(.dot):not(#hora){display:none}.contas span{font-size:12px;padding:0 8px;gap:5px}.abas button{letter-spacing:.06em;padding:10px 9px;font-size:11.5px}}
+@media (max-width:1800px){#topo{gap:12px;padding:0 12px}#topo .wm{display:none}#topo .titulo{font-size:17px}.contas{gap:6px}.contas span{padding:0 10px;font-size:13px}.abas button{padding:10px 12px}}
+@media (max-width:1440px){#topo .vsep,#topo .vivo>span:not(.dot):not(#hora){display:none}.contas span{font-size:12px;padding:0 8px;gap:5px}.abas button{letter-spacing:.06em;padding:10px 9px;font-size:11.5px}}
 /* card "Último backup" (só metadados) */
 #dir .backupc{flex:none;padding:12px 16px}#dir .backupc .h{margin-bottom:6px;font-size:13px}
 #dir .backupc.atrasado{border-color:rgba(212,175,55,.55)}
