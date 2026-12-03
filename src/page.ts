@@ -280,8 +280,8 @@ a{color:inherit;text-decoration:none}button,.btn{font:inherit;cursor:pointer;bor
 .passante{pointer-events:none}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 @media (prefers-reduced-motion:reduce){.bot-g:hover .hov{transform:none}}
-@media (max-width:1800px){#topo{gap:12px;padding:0 12px}#topo .wm{display:none}#topo .titulo{font-size:17px}.contas{gap:6px}.contas span{padding:0 10px;font-size:13px}.abas button{padding:10px 12px}}
-@media (max-width:1440px){#topo .vsep,#topo .vivo>span:not(.dot):not(#hora){display:none}.contas span{font-size:12px;padding:0 8px;gap:5px}.abas button{letter-spacing:.06em;padding:10px 9px;font-size:11.5px}}
+@media (max-width:1800px){#topo{gap:12px;padding:0 12px}#topo .wm{display:none}#topo .titulo{font-size:17px}.contas{gap:6px}.contas span{padding:0 9px;font-size:13px}.abas button{padding:10px 10px}}
+@media (max-width:1520px){#topo .vsep,#topo .vivo>span:not(.dot):not(#hora){display:none}.contas span{font-size:12px;padding:0 6px;gap:4px}.contas{gap:4px}.abas button{letter-spacing:.03em;padding:10px 6px;font-size:11px}}
 /* card "Último backup" (só metadados) */
 #dir .backupc{flex:none;padding:12px 16px}#dir .backupc .h{margin-bottom:6px;font-size:13px}
 #dir .backupc.atrasado{border-color:rgba(212,175,55,.55)}
