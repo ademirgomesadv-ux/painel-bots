@@ -8,6 +8,7 @@ import { elevSeta } from "./elevador.js";
 import { cargoCurto, nomeCurto, orgArvore, orgCasa, orgNovo } from "./organograma.js";
 import { distribuiCopa, parados, posicionaRotulo, sentaNaMesa } from "./painel.js";
 import { nivelBackup } from "./backup-resumo.js";
+import { casaBotQuadro } from "./quadro.js";
 
 const STYLE = String.raw`
 @font-face{font-family:'Orbitron';src:url(/fonts/orbitron.woff2) format('woff2');font-weight:400 900;font-display:swap}
@@ -125,6 +126,28 @@ a{color:inherit;text-decoration:none}button,.btn{font:inherit;cursor:pointer;bor
 .sp.s-waiting_user{color:var(--go);border-color:rgba(212,175,55,.6)}.sp.s-waiting_user i{background:var(--go);box-shadow:0 0 8px var(--go)}
 .sp.s-error{color:var(--rd);border-color:rgba(255,59,107,.65)}.sp.s-error i{background:var(--rd);box-shadow:0 0 8px var(--rd)}
 .velho12{color:var(--go);font-family:'JetBrains Mono',monospace;font-size:12px;margin-left:8px}
+/* quadro (kanban) */
+#quadro{position:absolute;inset:0;padding:18px 18px 14px;display:flex;flex-direction:column;min-height:0;gap:10px}
+#quadro .qh{display:flex;align-items:center;gap:12px;flex-wrap:wrap;flex:none}
+#quadro .qh .a{font-family:Orbitron,sans-serif;font-weight:700;font-size:14px;letter-spacing:.14em;color:var(--cy);text-transform:uppercase}
+#quadro .qh .sub{font-size:12.5px;color:var(--mu)}
+#quadro .qh .fil{margin-left:auto;display:flex;gap:8px;align-items:center;font-size:12.5px;color:var(--mu)}
+#quadro select{font-family:Inter,sans-serif;font-size:13px;color:var(--wh);background:rgba(5,8,17,.7);border:1px solid var(--bd);border-radius:8px;padding:6px 8px;max-width:190px}
+#quadro .aviso{flex:none;padding:12px 14px;border:1px dashed rgba(212,175,55,.6);border-radius:12px;color:#E7C766;background:rgba(212,175,55,.07);font-size:14px}
+#quadro .cols{flex:1 1 0;min-height:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+#quadro .col{display:flex;flex-direction:column;min-height:0;border:1px solid rgba(0,240,255,.2);border-radius:12px;background:rgba(5,8,17,.35)}
+#quadro .col .ch{flex:none;display:flex;align-items:center;gap:8px;padding:10px 12px;font-family:Orbitron,sans-serif;font-weight:700;font-size:12px;letter-spacing:.12em;text-transform:uppercase;border-bottom:1px solid rgba(0,240,255,.2)}
+#quadro .col.c-fazer .ch{color:var(--mu)}#quadro .col.c-fazendo .ch{color:var(--cy)}#quadro .col.c-feito .ch{color:var(--mint)}
+#quadro .col .ch .n{font-family:'JetBrains Mono',monospace;font-size:12px;border:1px solid currentColor;border-radius:999px;padding:0 8px}
+#quadro .col .rol{flex:1 1 0;min-height:0;padding:10px;display:flex;flex-direction:column;gap:8px}
+#quadro .qc{flex:none;padding:10px 12px;border-radius:10px;border:1px solid rgba(0,240,255,.22);background:rgba(10,18,38,.8)}
+#quadro .qc .t{font-size:14px;font-weight:600;color:var(--wh);line-height:1.3;overflow-wrap:anywhere}
+#quadro .qc .m{display:flex;align-items:center;gap:8px;margin-top:7px;flex-wrap:wrap;font-size:12.5px;color:var(--mu)}
+#quadro .qc .m .b{display:inline-flex;align-items:center;gap:6px;color:var(--pu2);font-weight:600}
+#quadro .qc .m .ev{color:var(--cy);text-decoration:none;border:1px solid rgba(0,240,255,.4);border-radius:999px;padding:1px 9px}
+#quadro .qc .m .ev:hover{background:rgba(0,240,255,.14)}
+#quadro .qc .m .pz{font-family:'JetBrains Mono',monospace}#quadro .qc .m .pz.venc{color:var(--rd)}
+#quadro .vazio{padding:14px;color:var(--mu);font-size:13px;text-align:center}
 /* organograma */
 #org{position:absolute;inset:0;overflow:auto;scrollbar-width:thin;scrollbar-color:rgba(0,240,255,.35) transparent}
 #org .oi{position:relative;min-height:100%;padding:14px 10px 12px 24px;display:flex;flex-direction:column;gap:8px}
@@ -257,8 +280,8 @@ a{color:inherit;text-decoration:none}button,.btn{font:inherit;cursor:pointer;bor
 .passante{pointer-events:none}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 @media (prefers-reduced-motion:reduce){.bot-g:hover .hov{transform:none}}
-@media (max-width:1800px){#topo{gap:12px;padding:0 12px}#topo .wm{display:none}#topo .titulo{font-size:17px}.contas{gap:6px}.contas span{padding:0 10px;font-size:13px}.abas button{padding:10px 12px}}
-@media (max-width:1440px){#topo .vsep,#topo .vivo>span:not(.dot):not(#hora){display:none}.contas span{font-size:12px;padding:0 8px;gap:5px}.abas button{letter-spacing:.06em;padding:10px 9px;font-size:11.5px}}
+@media (max-width:1800px){#topo{gap:12px;padding:0 12px}#topo .wm{display:none}#topo .titulo{font-size:17px}.contas{gap:6px}.contas span{padding:0 9px;font-size:13px}.abas button{padding:10px 10px}}
+@media (max-width:1520px){#topo .vsep,#topo .vivo>span:not(.dot):not(#hora){display:none}.contas span{font-size:12px;padding:0 6px;gap:4px}.contas{gap:4px}.abas button{letter-spacing:.03em;padding:10px 6px;font-size:11px}}
 /* card "Último backup" (só metadados) */
 #dir .backupc{flex:none;padding:12px 16px}#dir .backupc .h{margin-bottom:6px;font-size:13px}
 #dir .backupc.atrasado{border-color:rgba(212,175,55,.55)}
@@ -915,6 +938,42 @@ function direita(todos,andar){var dir=$('dir');dir.replaceChildren();var cs=anda
  var rc=cartao('rotc','Rotinas',rot.length,1),rl=el('div','lst');rot.slice(0,8).forEach(function(o){var it=el('div','ro');it.appendChild(mini(o.bot,26));var tx=el('div','tx');tx.appendChild(el('div','nm',o.r.name));tx.appendChild(el('div','sb',o.bot+' · '+o.r.schedule));it.appendChild(tx);it.appendChild(el('span','w',em(o.r.next_run)));
   it.addEventListener('click',function(){irAndar(bot(o.bot).team||SEM,o.bot);});rl.appendChild(it);});
  if(!rot.length)rl.appendChild(el('div','vazio','Nenhuma rotina informada.'));rc.appendChild(rl);dir.appendChild(rc);}
+// ================= QUADRO (aba QUADRO) =================
+// Dados vêm de GET /api/tarefas (o servidor lê o Notion; aqui nunca há token). Só 3 colunas: A fazer, Fazendo, Feito.
+var qDados=null,qBusca=0,qEmVoo=false,qErro=false,qBot='',qAndar='';
+var AVISO_Q={sem_token:'O quadro ainda não está ligado: falta a chave do Notion (NOTION_TOKEN) no servidor.',sem_acesso:'O Notion recusou o acesso. Compartilhe a base Tarefas dos Bots com a integração do painel.',erro:'Não consegui ler o Notion agora. Tentando de novo…'};
+function qLoad(){if(qEmVoo)return;if(qDados&&Date.now()-qBusca<60000)return;qEmVoo=true;
+ fetch('/api/tarefas',{credentials:'same-origin',cache:'no-store'}).then(function(r){if(r.status===401){location.href='/';return null;}if(!r.ok)throw new Error(String(r.status));return r.json();})
+  .then(function(d){qEmVoo=false;qBusca=Date.now();if(!d||!Array.isArray(d.cartoes))return;qErro=false;var k=JSON.stringify([d.fonte,d.em,d.aviso,d.cartoes]);if(!qDados||qDados.k!==k){d.k=k;qDados=d;if(aba==='quadro')desenhar();}})
+  .catch(function(){qEmVoo=false;qBusca=Date.now()-50000;if(!qDados){qErro=true;if(aba==='quadro')desenhar();}});}
+function qAndarDe(c){var n=casaBotQuadro(c.bot,lista());return n?(bot(n).team||SEM):SEM;}
+function qOpcoes(sel,itens,atual,todos){sel.appendChild(new Option(todos,''));itens.forEach(function(i){sel.appendChild(new Option(i,i));});sel.value=itens.indexOf(atual)>=0?atual:'';return sel.value;}
+function quadroDesenha(){var w=$('quadro'),tops={};[].forEach.call(w.querySelectorAll('.col'),function(c){var r=c.querySelector('.rol');if(r)tops[c.getAttribute('data-st')]=r.scrollTop;});w.replaceChildren();
+ var h=el('div','qh');h.appendChild(el('div','a','Quadro dos bots'));w.appendChild(h);
+ if(!qDados){w.appendChild(el('div',qErro?'aviso':'vazio',qErro?AVISO_Q.erro:'carregando…'));return;}
+ var cs=qDados.cartoes||[];
+ var bots=[],andares=[];cs.forEach(function(c){if(bots.indexOf(c.bot)<0)bots.push(c.bot);var a=qAndarDe(c);if(andares.indexOf(a)<0)andares.push(a);});
+ bots.sort(function(a,b){return a.localeCompare(b,'pt-BR');});andares.sort(function(a,b){return a.localeCompare(b,'pt-BR');});
+ var fil=el('div','fil'),sb=el('select'),sa=el('select');sb.setAttribute('aria-label','Filtrar por bot');sa.setAttribute('aria-label','Filtrar por andar');
+ qBot=qOpcoes(sb,bots,qBot,'Todos os bots');qAndar=qOpcoes(sa,andares,qAndar,'Todos os andares');
+ sb.addEventListener('change',function(){qBot=sb.value;quadroDesenha();});sa.addEventListener('change',function(){qAndar=sa.value;quadroDesenha();});
+ fil.appendChild(sb);fil.appendChild(sa);
+ var vis=cs.filter(function(c){return(!qBot||c.bot===qBot)&&(!qAndar||qAndarDe(c)===qAndar);});
+ h.appendChild(el('div','sub',qDados.em?('Notion · lido '+dur(qDados.em)+' atrás'+(qDados.fonte==='cache'?' (última leitura)':'')+' · Feito dos últimos 14 dias'):''));h.appendChild(fil);
+ if(qDados.aviso)w.appendChild(el('div','aviso',AVISO_Q[qDados.aviso]||AVISO_Q.erro));
+ var cols=el('div','cols'),hoje=new Date().toISOString().slice(0,10);
+ [['A fazer','c-fazer'],['Fazendo','c-fazendo'],['Feito','c-feito']].forEach(function(d){
+  var col=el('section','col '+d[1]),itens=vis.filter(function(c){return c.status===d[0];}),ch=el('div','ch',d[0]),rol=el('div','rol');col.setAttribute('data-st',d[0]);
+  ch.appendChild(el('span','n',itens.length));col.appendChild(ch);
+  if(!itens.length)rol.appendChild(el('div','vazio',qDados.aviso&&!cs.length?'sem dados':'nenhum card'));
+  itens.forEach(function(c){var cd=el('article','qc');cd.appendChild(el('div','t',c.tarefa));var m=el('div','m'),n=casaBotQuadro(c.bot,lista()),b=el('span','b');
+   if(n)b.appendChild(mini(n,20));b.appendChild(document.createTextNode(c.bot));m.appendChild(b);
+   var an=qAndarDe(c);if(an!==SEM)m.appendChild(el('span',null,an));
+   if(c.prazo){var pz=el('span','pz'+(c.status!=='Feito'&&c.prazo.slice(0,10)<hoje?' venc':''),'prazo '+c.prazo.slice(8,10)+'/'+c.prazo.slice(5,7));m.appendChild(pz);}
+   if(c.evidencia){var a=el('a','ev','Evidência');a.href=c.evidencia;a.target='_blank';a.rel='noopener noreferrer';m.appendChild(a);}
+   cd.appendChild(m);rol.appendChild(cd);});
+  col.appendChild(rol);cols.appendChild(col);rol.scrollTop=tops[d[0]]||0;});
+ w.appendChild(cols);}
 // ================= ORGANOGRAMA (aba ORG) =================
 // Dados vêm de GET /api/organograma (o servidor lê o Notion; aqui nunca há token). A árvore sai de "Reporta a".
 // Atualizar o status NÃO refaz o desenho: só troca as classes dos cartões (orgStatus); refaz quando a estrutura muda.
@@ -1040,8 +1099,8 @@ function tabela(todos){var w=$('lista'),ro=w.querySelector('.rol'),topo=ro?ro.sc
   var c5=el('td','passo',b.step||'—');c5.title=b.step||'';r.appendChild(c5);var c6=el('td'),lk=linkChat(n,'bt');if(lk)c6.appendChild(lk);r.appendChild(c6);
   r.addEventListener('click',function(){irAndar(b.team||SEM,n);});body.appendChild(r);});
  tb.appendChild(body);rol.appendChild(tb);w.appendChild(rol);rol.scrollTop=topo;}
-function centro(andar,ts,todos){var mapa=aba==='mapa';mostra('cena',mapa);mostra('tagbar',mapa);mostra('leg',mapa);mostra('lista',aba==='lista');mostra('org',aba==='org');
- if(aba==='lista'){tabela(todos);geo=null;return;}if(aba==='org'){geo=null;orgLoad();orgDesenha();return;}
+function centro(andar,ts,todos){var mapa=aba==='mapa';mostra('cena',mapa);mostra('tagbar',mapa);mostra('leg',mapa);mostra('lista',aba==='lista');mostra('org',aba==='org');mostra('quadro',aba==='quadro');
+ if(aba==='quadro'){qLoad();quadroDesenha();geo=null;return;}if(aba==='lista'){tabela(todos);geo=null;return;}if(aba==='org'){geo=null;orgLoad();orgDesenha();return;}
  var tb=$('tagbar');tb.replaceChildren();var idx=ts.indexOf(andar),na=andar.bots.filter(function(n){return sentaNaMesa(stt(n));}).length;
  tb.appendChild(el('span','a','Andar '+(idx+1)+' · '+andar.nome));tb.appendChild(el('span','chip',andar.bots.length+' bots'));tb.appendChild(el('span','chip c1',na+' na mesa'));tb.appendChild(el('span','chip c2',(andar.bots.length-na)+' na copa'));
  var hc=el('span');hc.id='hochips';hc.className='hochips';tb.appendChild(hc);cena(andar.bots);}
@@ -1081,7 +1140,7 @@ function relogio(){$('hora').textContent=fHora.format(new Date());}
 // só redesenha quando algo mudou (ou a cada minuto, para os "há X min")
 function assinatura(s){return JSON.stringify([s.bots,s.roster,s.floors,s.usage,s.feed,s.avatars])+'|'+Math.floor(Date.now()/60000);}
 function load(){fetch('/api/state',{credentials:'same-origin',cache:'no-store'}).then(function(r){if(r.status===401){location.href='/';return null;}return r.json();})
- .then(function(s){if(!s)return;st=s;vivo(true);marcaMov();var a=assinatura(s);bkLoad();if(aba==='org')orgLoad();novasPassagens(s.handoffs);if(a!==sig){sig=a;desenhar();}})
+ .then(function(s){if(!s)return;st=s;vivo(true);marcaMov();var a=assinatura(s);bkLoad();if(aba==='org')orgLoad();if(aba==='quadro')qLoad();novasPassagens(s.handoffs);if(a!==sig){sig=a;desenhar();}})
  .catch(function(){vivo(false);});}
 $('abas').addEventListener('click',function(e){var b=e.target.closest?e.target.closest('button'):null;if(!b)return;var a=b.getAttribute('data-aba');if(a===aba)return;aba=a;zoom=null;neon=null;desenhar();});
 $('C').addEventListener('click',soltar);
@@ -1102,14 +1161,15 @@ export function panelPage(nonce: string): string {
 <header id="topo" class="glass"><div class="marca">${LOGO}<div class="wm">A NOVA<b>ADVOCACIA</b></div></div><div class="vsep"></div><div class="titulo">PAINEL DOS BOTS</div>
 <div class="vivo" id="vivo"><span class="dot"></span><span id="vivotxt">carregando</span><span id="hora"></span></div>
 <div class="contas" id="contas"></div>
-<nav class="abas" id="abas" aria-label="Visões"><button type="button" data-aba="mapa">MAPA</button><button type="button" data-aba="lista">LISTA</button><button type="button" data-aba="org">ORGANOGRAMA</button></nav>
+<nav class="abas" id="abas" aria-label="Visões"><button type="button" data-aba="mapa">MAPA</button><button type="button" data-aba="lista">LISTA</button><button type="button" data-aba="org">ORGANOGRAMA</button><button type="button" data-aba="quadro">QUADRO</button></nav>
 <form method="post" action="/logout"><button type="submit" class="sair">Sair</button></form></header>
 <div id="errs" hidden></div>
 <main id="cols"><aside id="esq"></aside>
 <section id="C" class="glass"><div class="tagbar" id="tagbar"></div><svg id="cena" aria-label="Escritório dos bots"></svg>
 <div id="leg"><span><i class="l1"></i>trabalhando</span><span><i class="l2"></i>esperando</span><span><i class="l3"></i>erro</span><span><i class="l4"></i>descansando · na copa, nome só no hover</span></div>
 <div class="lista-wrap" id="lista" hidden></div>
-<div class="org" id="org" hidden></div></section>
+<div class="org" id="org" hidden></div>
+<div id="quadro" hidden></div></section>
 <aside id="dir"></aside></main></div>
-<script nonce="${nonce}">var floorOrder=${floorOrder.toString()};var frescor=${frescor.toString()};var elevSeta=${elevSeta.toString()};var rotaEscritorio=${rotaEscritorio.toString()};var trajeto=${trajeto.toString()};var mudouSentado=${mudouSentado.toString()};var parados=${parados.toString()};var sentaNaMesa=${sentaNaMesa.toString()};var distribuiCopa=${distribuiCopa.toString()};var nivelBackup=${nivelBackup.toString()};var posicionaRotulo=${posicionaRotulo.toString()};var orgArvore=${orgArvore.toString()};var orgCasa=${orgCasa.toString()};var cargoCurto=${cargoCurto.toString()};var nomeCurto=${nomeCurto.toString()};var orgNovo=${orgNovo.toString()};${CLIENT}</script></body></html>`;
+<script nonce="${nonce}">var floorOrder=${floorOrder.toString()};var frescor=${frescor.toString()};var elevSeta=${elevSeta.toString()};var rotaEscritorio=${rotaEscritorio.toString()};var trajeto=${trajeto.toString()};var mudouSentado=${mudouSentado.toString()};var parados=${parados.toString()};var sentaNaMesa=${sentaNaMesa.toString()};var distribuiCopa=${distribuiCopa.toString()};var nivelBackup=${nivelBackup.toString()};var posicionaRotulo=${posicionaRotulo.toString()};var orgArvore=${orgArvore.toString()};var orgCasa=${orgCasa.toString()};var cargoCurto=${cargoCurto.toString()};var nomeCurto=${nomeCurto.toString()};var orgNovo=${orgNovo.toString()};var casaBotQuadro=${casaBotQuadro.toString()};${CLIENT}</script></body></html>`;
 }

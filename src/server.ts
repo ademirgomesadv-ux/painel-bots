@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import { randomBytes } from "node:crypto";
 import { COOKIE_NAME, LoginLimiter, bearer, readCookie, safeEqual, sessionValue } from "./auth.js";
 import { OrgSource } from "./organograma.js";
+import { QuadroSource } from "./quadro.js";
 import { loginPage, panelPage } from "./page.js";
 import { BackupError, BackupStore, botDir, dayDir, fileName } from "./backup.js";
 import { type ResumoBackup, resumoBackup } from "./backup-resumo.js";
@@ -30,6 +31,7 @@ export interface AppOptions {
   store: Store;
   /** Organograma (Notion no servidor + cache + snapshot). Sem isso, só o snapshot embutido. */
   org?: OrgSource;
+  quadro?: QuadroSource;
   /**
    * Backup cru das conversas (POST /backup/upload). Chave PRÓPRIA (BACKUP_UPLOAD_TOKEN), separada da do
    * /ingest. Sem isso (ou com chave vazia), a rota responde 404: desligada, nunca aberta.
@@ -109,6 +111,7 @@ function clientIp(req: http.IncomingMessage): string {
 export function createApp(opts: AppOptions): http.Server {
   const { token, store } = opts;
   const org = opts.org ?? new OrgSource();
+  const quadro = opts.quadro ?? new QuadroSource();
   const log = opts.log ?? ((l: string) => console.log(l));
   const session = sessionValue(token);
   const limiter = new LoginLimiter();
@@ -334,6 +337,13 @@ export function createApp(opts: AppOptions): http.Server {
         if (method !== "GET") return json(405, { error: "use GET" });
         if (!authed(req)) return json(401, { error: "não autorizado" });
         return json(200, await org.get());
+      }
+
+      if (route === "/api/tarefas") {
+        // Quadro dos bots (Notion lido no servidor). Mesmo login do /api/state; sem token devolve aviso, nunca 500.
+        if (method !== "GET") return json(405, { error: "use GET" });
+        if (!authed(req)) return json(401, { error: "não autorizado" });
+        return json(200, await quadro.get());
       }
 
       if (route === "/api/resolve") {
