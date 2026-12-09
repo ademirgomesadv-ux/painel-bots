@@ -14,9 +14,9 @@ const PNG_SIG = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
 
 export const BODY_LIMIT = 64 * 1024;
 
-// Fontes do visual ANA (Orbitron, Inter, JetBrains Mono; licença OFL, subconjunto latino). Servidas pelo próprio
-// serviço (a CSP não aceita CDN), lidas uma vez ao subir. Não carregam dado nenhum, por isso não exigem login.
-const FONT_FILES = ["orbitron", "inter", "jetbrains-mono"] as const;
+// Fontes (Montserrat, Inter, JetBrains Mono, Orbitron; licença OFL) e a marca do escritório.
+// Servidas pelo próprio serviço (a CSP não aceita CDN). Não carregam dado de bot, por isso não exigem login.
+const FONT_FILES = ["orbitron", "inter", "jetbrains-mono", "montserrat"] as const;
 const FONTS = new Map<string, Buffer>();
 for (const f of FONT_FILES) {
   try {
@@ -24,6 +24,11 @@ for (const f of FONT_FILES) {
   } catch {
     // sem a fonte, o painel cai nas fontes do sistema
   }
+}
+const MARCA_FILES = ["simbolo-branco.png", "simbolo-azul.png", "logo-completa-branca.png", "logo-completa-azul.png"] as const;
+const MARCAS = new Map<string, Buffer>();
+for (const f of MARCA_FILES) {
+  MARCAS.set(`/marca/${f}`, readFileSync(new URL(`../../assets/marca/${f}`, import.meta.url)));
 }
 
 export interface AppOptions {
@@ -180,6 +185,16 @@ export function createApp(opts: AppOptions): http.Server {
           "Cache-Control": "public, max-age=604800, immutable",
         });
         return res.end(method === "HEAD" ? undefined : fonte);
+      }
+
+      const marca = MARCAS.get(route);
+      if (marca && (method === "GET" || method === "HEAD")) {
+        res.writeHead(200, {
+          "Content-Type": "image/png",
+          "Content-Length": String(marca.length),
+          "Cache-Control": "public, max-age=604800, immutable",
+        });
+        return res.end(method === "HEAD" ? undefined : marca);
       }
 
       if (route === "/robots.txt" && method === "GET") {
