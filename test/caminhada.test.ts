@@ -78,7 +78,7 @@ test("mudouSentado: só quem trocou entre mesa e copa; primeira foto e bots novo
 });
 
 test("painel embute as funções puras da caminhada e usa a mesma regra de quem senta", () => {
-  for (const s of ["var rotaEscritorio=function rotaEscritorio(", "var trajeto=function trajeto(", "var mudouSentado=function mudouSentado(", "sentaNaMesa(stt(n))"])
+  for (const s of ["var rotaEscritorio=function rotaEscritorio(", "var trajeto=function trajeto(", "var mudouSentado=function mudouSentado(", "sentaNaMesa(stt(n),n)"])
     assert.ok(html.includes(s), "faltou " + s);
 });
 

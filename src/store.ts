@@ -149,7 +149,7 @@ export class Store {
       case "status": {
         const b = this.bot(m.bot);
         // Depois do Resolvido, o bot (ou a rotina) costuma republicar o MESMO waiting_user.
-        // Sem este filtro, ele volta na hora para "Precisa de você". Só um pedido novo entra.
+        // Sem este filtro, ele volta na hora para a lista da mesa. Só um pedido novo entra.
         if (
           m.status === "waiting_user" &&
           b.resolved_at &&

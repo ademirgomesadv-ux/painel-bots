@@ -34,6 +34,9 @@ test("parado há +12h: do mais antigo ao mais novo, rótulo 17h53 e barra relati
 test("quem trabalha, espera ou está com erro senta à mesa; o resto descansa na copa", () => {
   for (const s of ["working", "waiting_user", "error"]) assert.equal(sentaNaMesa(s), true, s);
   for (const s of ["idle", "done", undefined, null, ""]) assert.equal(sentaNaMesa(s as string), false, String(s));
+  for (const s of ["idle", "done", "waiting_user", "working", "error", undefined, null, ""])
+    assert.equal(sentaNaMesa(s as string, "Ademir Gomes"), true, "Ademir fica na mesa com status " + String(s));
+  assert.equal(sentaNaMesa("idle", "Pesquisador"), false);
 });
 
 test("copa: lugar estável, quem chega pega o menor livre e passando do total vira lugar em pé", () => {
@@ -66,11 +69,15 @@ test("faixa de erro: só quando há bot em erro, com o motivo e botão que abre 
   assert.ok(f.includes("linkChat(n,'go','Abrir chat')"));
 });
 
-test("coluna esquerda: Precisa de você (waiting_user + pedido + Abrir chat), Parado há +12h, Andares e Atividade", () => {
+test("coluna esquerda: Na mesa do Ademir, Parado há +12h, Andares e Atividade", () => {
   const e = html.slice(html.indexOf("function esquerda("), html.indexOf("function direita("));
-  for (const s of ["'Precisa de você'", "stt(n)==='waiting_user'", "b.step||'sem pedido registrado'", "linkChat(n,'bt')", "parados(", "PARADO HÁ +", "'Andares'", "'Atividade'"])
+  for (const s of ["'Na mesa do Ademir'", "'Nada aguardando sua conferência'", "conferencias(", "linkChat(p.nome,'bt')", "contaComoEsperando(n,stt(n))", "parados(", "PARADO HÁ +", "'Andares'", "'Atividade'"])
     assert.ok(e.includes(s), "faltou " + s);
+  assert.ok(!e.includes("'Precisa de você'"), "o card antigo não pode continuar na coluna");
+  assert.ok(!e.includes("todos.filter(function(n){return stt(n)==='waiting_user';})"), "a lista não pode ser todo waiting_user");
   assert.ok(html.includes("PARADO_H=12"));
+  assert.ok(html.includes("var conferencias=function conferencias("));
+  assert.ok(html.includes("var contaComoEsperando=function contaComoEsperando("));
 });
 
 test("coluna direita e aba LISTA existem; LISTA usa os mesmos dados do estado", () => {
@@ -95,7 +102,7 @@ test("identidade dos bots: forma e cor do look e a foto de /avatar/<nome> contin
 });
 
 test("mapa: mesa com cadeira, copa para quem descansa e rótulo fixo só de trabalhando/esperando/erro", () => {
-  for (const s of ["function cadeira(", "function mesa(", "COPA · DESCANSO", "var dorme=lista.filter(function(nn){return !sentaNaMesa(stt(nn));})", "function dica(", "if(s==='working'||s==='waiting_user'||s==='error')bals.push("])
+  for (const s of ["function cadeira(", "function mesa(", "COPA · DESCANSO", "var dorme=lista.filter(function(nn){return !sentaNaMesa(stt(nn),nn);})", "function dica(", "if(sMap==='working'||sMap==='waiting_user'||sMap==='error')bals.push("])
     assert.ok(html.includes(s), "faltou " + s);
 });
 
