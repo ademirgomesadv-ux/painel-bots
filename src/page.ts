@@ -6,7 +6,7 @@ import { frescor } from "./frescor.js";
 import { mudouSentado, rotaEscritorio, trajeto } from "./caminhada.js";
 import { elevSeta } from "./elevador.js";
 import { cargoCurto, nomeCurto, orgArvore, orgCasa, orgNovo } from "./organograma.js";
-import { distribuiCopa, parados, posicionaRotulo, sentaNaMesa } from "./painel.js";
+import { conferencias, contaComoEsperando, distribuiCopa, parados, posicionaRotulo, sentaNaMesa } from "./painel.js";
 import { nivelBackup } from "./backup-resumo.js";
 import { casaBotQuadro } from "./quadro.js";
 
@@ -69,7 +69,7 @@ a{color:inherit;text-decoration:none}button,.btn{font:inherit;cursor:pointer;bor
 #cols{flex:1 1 0;display:grid;grid-template-columns:clamp(290px,20.4vw,392px) minmax(0,1fr) clamp(310px,21.9vw,420px);gap:12px;min-height:0}
 #esq,#dir{display:flex;flex-direction:column;gap:12px;min-height:0;min-width:0}
 .rol{overflow:auto;scrollbar-width:thin;scrollbar-color:rgba(28,71,96,.35) transparent}
-.noshrink{flex:none}.precisa{flex:0 1 auto;min-height:150px;overflow:auto;scrollbar-width:thin;scrollbar-color:rgba(28,71,96,.35) transparent}
+.noshrink{flex:none}.precisa{flex:none;min-height:150px;overflow:auto;scrollbar-width:thin;scrollbar-color:rgba(28,71,96,.35) transparent}
 .atc{flex:1 1 0;min-height:128px;overflow:hidden;display:flex;flex-direction:column}.atc .lst,.rotc .lst,.p2 .passos{flex:1 1 0;min-height:0;overflow:hidden}
 .p2{flex:18 1 0;min-height:0;display:flex;flex-direction:column;overflow:hidden}.rotc{flex:9 1 0;min-height:120px;overflow:hidden;display:flex;flex-direction:column}
 #topo,#errs{flex:none}
@@ -77,6 +77,9 @@ a{color:inherit;text-decoration:none}button,.btn{font:inherit;cursor:pointer;bor
 .av{width:30px;height:30px;flex:none;overflow:visible}.mini{width:26px;height:26px;flex:none;overflow:visible}
 .it .tx{min-width:0;flex:1}.it .nm{font-weight:700;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .it .ac{font-size:13px;color:var(--mu);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.precisa .it .ac{white-space:normal;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical}
+.precisa .quando{font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:700;color:var(--go);margin-top:3px}
+.precisa .ok-linha{color:var(--wh);font-size:14px}
 .bt{flex:none;font-size:14px;font-weight:600;color:var(--wh);border:1px solid rgba(28,71,96,.5);background:rgba(28,71,96,.08);border-radius:8px;padding:6px 11px;white-space:nowrap}.bt:hover{background:rgba(28,71,96,.2)}
 .card.alerta{border-color:rgba(201,169,97,.55);box-shadow:none}
 .card.alerta .h{color:var(--wh)}
@@ -419,6 +422,8 @@ function boneco(nome,b,px){
 function lista(){var bots=st.bots||{};return (st.roster?st.roster.slice():Object.keys(bots));}
 function bot(n){return (st.bots||{})[n]||{};}
 function stt(n){return bot(n).status||'none';}
+// No mapa, o waiting_user do Ademir não é "esperando": ele só segura a cadeira da mesa.
+function stVis(n){var s=stt(n);return s==='waiting_user'&&!contaComoEsperando(n,s)?'idle':s;}
 function times(){var t={};lista().forEach(function(n){var k=bot(n).team||SEM;(t[k]=t[k]||[]).push(n);});
  var ordem=floorOrder(Object.keys(t),st.floors);return ordem.map(function(k){return {nome:k,bots:t[k].sort(function(a,b){return a.localeCompare(b,'pt-BR');})};});}
 function chatOk(n){var c=bot(n).chat;return typeof c==='string'&&c.indexOf(PREFIX)===0?c:null;}
@@ -619,14 +624,14 @@ function cena(lista){
  var OBJ=[],add=function(k,f){OBJ.push({k:k,f:f});};
  var bals=[],bgs={},pos={},objPar=sv('g',null,mov),seat={},copaP={},ais=[],balEl={};
  // desenha um bot (na mesa ou na copa): grupo clicável, brilho de status, anel de seleção e dica no hover
- function poeBot(par,nome,x,y,z,tam,copa,cup){var b=bot(nome),s=stt(nome),base=P(x,y,z),fp=P(x,y,copa?z:0);
-  var emNeon=nome===neon,bg=sv('g',{class:'bot-g '+s+(copa?' cafe':'')+(emNeon?' neon':'')},par);bgs[nome]=bg;
+ function poeBot(par,nome,x,y,z,tam,copa,cup){var b=bot(nome),s=stt(nome),sMap=stVis(nome),base=P(x,y,z),fp=P(x,y,copa?z:0);
+  var emNeon=nome===neon,bg=sv('g',{class:'bot-g '+sMap+(copa?' cafe':'')+(emNeon?' neon':'')},par);bgs[nome]=bg;
   bg.addEventListener('click',function(ev){ev.stopPropagation();focar(nome);});
   bg.addEventListener('mouseenter',function(){dica(nome);});bg.addEventListener('mouseleave',function(){dica(null);});
-  var col=s==='working'||s==='waiting_user'||s==='error'?COR_ST[s]:null,f0=P(x,y,0);
+  var col=sMap==='working'||sMap==='waiting_user'||sMap==='error'?COR_ST[sMap]:null,f0=P(x,y,0);
   if(col){sv('ellipse',{cx:f0[0],cy:f0[1]+2,rx:66,ry:30,fill:col,'fill-opacity':s==='working'?.4:.32,filter:'url(#b8)'},bg);
    sv('ellipse',{cx:f0[0],cy:f0[1]+2,rx:44,ry:19,fill:'none',stroke:col,'stroke-width':1.6,'stroke-dasharray':'5 4','stroke-opacity':.85},bg);
-   sv('ellipse',{cx:f0[0],cy:f0[1]+2,rx:36,ry:15,fill:'none',stroke:col,'stroke-width':2,class:s==='working'?'brilho':'anel'},bg);
+   sv('ellipse',{cx:f0[0],cy:f0[1]+2,rx:36,ry:15,fill:'none',stroke:col,'stroke-width':2,class:sMap==='working'?'brilho':'anel'},bg);
    var mc=[base[0],base[1]-tam*.5];sv('circle',{cx:mc[0],cy:mc[1],r:tam*.78,fill:col,'fill-opacity':.28,filter:'url(#b8)'},bg);}
   else{sv('ellipse',{cx:fp[0],cy:fp[1]+1,rx:19,ry:7,fill:'#000','fill-opacity':.35,filter:'url(#b3)'},bg);if(z===0)sv('ellipse',{cx:fp[0],cy:fp[1]+2,rx:30,ry:12,fill:'#C9A961','fill-opacity':.14,stroke:'#C9A961','stroke-opacity':.6},bg);}
   if(emNeon)neonAnel(bg,fp[0],fp[1]+2);
@@ -635,19 +640,20 @@ function cena(lista){
   var fig=boneco(nome,b,tam),fx=base[0]-tam/2,fy=base[1]-tam*.98;fig.setAttribute('x',fx.toFixed(1));fig.setAttribute('y',fy.toFixed(1));
   if(emNeon)hv.insertBefore(neonHalo(null,nome,tam,fx,fy),corpo);rs.appendChild(fig);
   if(cup)caneca(bg,x+.55,y+.2,z+.1,true);
-  if(s==='error'||s==='waiting_user'){var bd=COR_ST[s],bx=base[0]+tam*.42,by=base[1]-tam*.95;sv('circle',{cx:bx,cy:by,r:10,fill:bd,stroke:'#001A28','stroke-width':2},bg);
-   sv('text',{x:bx,y:by+4.5,'text-anchor':'middle','font-size':13,'font-weight':900,fill:'#001A28'},bg).textContent=s==='error'?'!':'?';}
+  if(sMap==='error'||sMap==='waiting_user'){var bd=COR_ST[sMap],bx=base[0]+tam*.42,by=base[1]-tam*.95;sv('circle',{cx:bx,cy:by,r:10,fill:bd,stroke:'#001A28','stroke-width':2},bg);
+   sv('text',{x:bx,y:by+4.5,'text-anchor':'middle','font-size':13,'font-weight':900,fill:'#001A28'},bg).textContent=sMap==='error'?'!':'?';}
   if(nome===botSel&&!emNeon)sv('ellipse',{cx:f0[0],cy:f0[1]+2,rx:46,ry:19,fill:'rgba(201,169,97,.12)',stroke:'#C9A961','stroke-width':2},bg);
   var tt=sv('title',null,bg),fb=frescor(b.status_at,s,Date.now());tt.textContent=nome+' · '+NOME_ST[s]+(b.step?' · '+b.step:'')+' · '+fb.texto+(fb.velho?' · pode estar desatualizado':'');
   pos[nome]={x:base[0],y:base[1]-tam*.7,top:base[1]-tam,fx:f0[0],fy:f0[1]};rects.push({nome:nome,x:base[0]-tam*.5,y:base[1]-tam,w:tam,h:tam+8});
-  if(s==='working'||s==='waiting_user'||s==='error')bals.push({nome:nome,s:s,at:b.status_at,step:b.step,x:base[0],y:base[1]-tam,tam:tam});
+  if(sMap==='working'||sMap==='waiting_user'||sMap==='error')bals.push({nome:nome,s:sMap,at:b.status_at,step:b.step,x:base[0],y:base[1]-tam,tam:tam});
+  else if(nome==='Ademir Gomes')bals.push({nome:nome,s:'dono',at:b.status_at,step:b.step,x:base[0],y:base[1]-tam,tam:tam});
   return bg;}
  // ================= ÁREA DE TRABALHO: mesas de 5 estações (cada bot tem a sua, pelo lugar na lista do andar) =================
  var XS=[2.0,4.3,6.6,8.9,11.2],TX0=.9,TX1=12.3;
  for(var t=0;t<ND;t++){var ty=2.6+t*3.5;ais.push(ty-1.75);var sy=ty-.9,ne=Math.min(ASSENTOS_MESA,n-t*ASSENTOS_MESA),tx1=ne>=ASSENTOS_MESA?TX1:XS[ne-1]+1.2;
-  for(var s2=0;s2<ne;s2++)(function(t,s2,ty,sy){var nome=lista[t*ASSENTOS_MESA+s2],x=XS[s2],senta=sentaNaMesa(stt(nome));if(senta)seat[nome]={x:x,y:sy+.05,ay:sy-.85,z:.7};
+  for(var s2=0;s2<ne;s2++)(function(t,s2,ty,sy){var nome=lista[t*ASSENTOS_MESA+s2],x=XS[s2],senta=sentaNaMesa(stt(nome),nome);if(senta)seat[nome]={x:x,y:sy+.05,ay:sy-.85,z:.7};
    add(1000+t*10+.1+s2*.01,function(){var g=sv('g',null,objPar);cadeira(g,x,senta?sy:sy-.25,senta?'#0A3247':'#0A3247');if(senta)poeBot(g,nome,x,sy+.05,.7,64,0,0);});
-   add(1000+t*10+.6+s2*.01,function(){var g=sv('g',null,objPar);monitor(g,x,ty+.55,senta?stt(nome):'idle');if(!senta&&s2%2===0)caneca(g,x+.9,ty+.4,1.05,false);});})(t,s2,ty,sy);
+   add(1000+t*10+.6+s2*.01,function(){var g=sv('g',null,objPar);monitor(g,x,ty+.55,senta?stVis(nome):'idle');if(!senta&&s2%2===0)caneca(g,x+.9,ty+.4,1.05,false);});})(t,s2,ty,sy);
   (function(t,ty,tx1){add(1000+t*10+.5,function(){mesa(objPar,TX0,tx1,ty,ty+1.3);});})(t,ty,tx1);}
  add(2.2,function(){planta(objPar,1.2,1.0);});add(14.3,function(){planta(objPar,13.3,1.0);});
  // ================= COPA =================
@@ -696,18 +702,18 @@ function cena(lista){
   sv('line',{x1:t2[0],y1:t2[1]-60,x2:b[0],y2:b[1],stroke:'#899BA3','stroke-opacity':.6},g);sv('circle',{cx:b[0],cy:b[1]+4,r:30,fill:'#C9A961','fill-opacity':.28,filter:'url(#b8)'},g);
   sv('path',{d:'M'+(b[0]-12)+' '+(b[1]+7)+' L'+(b[0]-6)+' '+(b[1]-4)+' H'+(b[0]+6)+' L'+(b[0]+12)+' '+(b[1]+7)+'Z',fill:'#0A3247',stroke:'#C9A961'},g);sv('ellipse',{cx:b[0],cy:b[1]+7,rx:12,ry:3,fill:'#C9A961'},g);});});
  // bots descansando na copa: lugar fixo por bot (slotCopa), sem rótulo; o nome aparece no hover
- var dorme=lista.filter(function(nn){return !sentaNaMesa(stt(nn));}),mapaC=distribuiCopa(dorme,slotCopa,COPA.length);
+ var dorme=lista.filter(function(nn){return !sentaNaMesa(stt(nn),nn);}),mapaC=distribuiCopa(dorme,slotCopa,COPA.length);
  Object.keys(slotCopa).forEach(function(k){if(dorme.indexOf(k)<0)delete slotCopa[k];});dorme.forEach(function(k){slotCopa[k]=mapaC[k];});
  dorme.forEach(function(nn){var L=lugarCopa(mapaC[nn]),x=L[1],y=L[2],hh=0;for(var q=0;q<nn.length;q++)hh=(hh*31+nn.charCodeAt(q))%997;
   copaP[nn]={x:x,y:y,z:COPA_Z[L[0]]};add(2010+x+y+.15,function(){poeBot(objPar,nn,x,y,COPA_Z[L[0]],56,1,L[0]!=='stand'&&hh%3!==0);});});
  OBJ.sort(function(a,b){return a.k-b.k;}).forEach(function(o){o.f();});
  var wl=sv('g',{class:'passante'},mov),bl=sv('g',null,mov),hl=sv('g',{class:'passante'},mov),tl=sv('g',{class:'passante'},mov);
  // ---- rótulos fixos só de quem trabalha, espera ou está com erro (sem se sobrepor; quem precisa de atenção escolhe lugar primeiro) ----
- var postos=[],PRI={waiting_user:0,error:0,working:1};
+ var postos=[],PRI={waiting_user:0,error:0,working:1,dono:2};
  bals.sort(function(a,b){return (PRI[a.s]-PRI[b.s])||(a.y-b.y);});
- var STL={working:{c:'#3FB68B',t:'#FFFFFF'},waiting_user:{c:'#C9A961',t:'#C9A961'},error:{c:'#D9534F',t:'#FFFFFF'}};
+ var STL={working:{c:'#3FB68B',t:'#FFFFFF'},waiting_user:{c:'#C9A961',t:'#C9A961'},error:{c:'#D9534F',t:'#FFFFFF'},dono:{c:'#C9A961',t:'#C9A961'}};
  function larg(txt,sz,peso){var tt=sv('text',{x:0,y:0,'font-size':sz,'font-weight':peso,visibility:'hidden'},bl,txt),w=0;try{w=tt.getComputedTextLength();}catch(e){w=0;}tt.remove();return w>0?w:txt.length*sz*.56;}
- bals.forEach(function(b){var nome=trunc(b.nome,22),l2=b.s==='waiting_user'?'esperando há '+(dur(b.at)||'0 min'):b.s==='error'?(b.step?trunc(b.step,30):'deu erro'):(b.step?trunc(b.step,30):'trabalhando');
+ bals.forEach(function(b){var nome=trunc(b.nome,22),l2=b.s==='dono'?(b.step?trunc(b.step,30):'mesa de conferência'):b.s==='waiting_user'?'esperando há '+(dur(b.at)||'0 min'):b.s==='error'?(b.step?trunc(b.step,30):'deu erro'):(b.step?trunc(b.step,30):'trabalhando');
   var w=Math.ceil(Math.max(larg(nome,15,700),larg(l2,13,500))+34),h=48,c=STL[b.s];
   var pp=posicionaRotulo(b.x,b.y,w,h,postos,rects,vb),lx=pp.x,ly=pp.y;postos.push({x:lx,y:ly,w:w,h:h});
   var sel=b.nome===botSel,gg=sv('g',{class:'balao '+b.s+(b.nome===neon?' neon':'')},bl);gg.addEventListener('click',function(ev){ev.stopPropagation();focar(b.nome);});balEl[b.nome]=gg;
@@ -799,7 +805,7 @@ var atores=[],filaPass=[],pendMov=[],sentAnt=null,raf=0,VEL=.005,CL=.45,CR=13.2,
 function agenda(){if(!raf)raf=requestAnimationFrame(quadro);}
 function quadro(){raf=0;quadroJa();if(atores.length||filaPass.length)agenda();}
 // quem trocou de mesa para copa (ou o contrário) desde o estado anterior; só vale se o mapa do andar está na tela
-function marcaMov(){pendMov=[];var agora={};lista().forEach(function(n){agora[n]=sentaNaMesa(stt(n));});
+function marcaMov(){pendMov=[];var agora={};lista().forEach(function(n){agora[n]=sentaNaMesa(stt(n),n);});
  if(sentAnt&&geo&&aba==='mapa'&&!RM.matches)mudouSentado(sentAnt,agora).forEach(function(m){var o=m.para==='mesa'?geo.copaP[m.nome]:geo.seat[m.nome];if(o)pendMov.push({nome:m.nome,para:m.para,de:o,t:Date.now()});});
  sentAnt=agora;}
 function lugarDe(o){return o.ay!=null?{k:'a',x:o.x,y:o.y,ay:o.ay,z:o.z}:{k:'n',nc:CR,x:o.x,y:o.y,z:o.z};}
@@ -866,7 +872,7 @@ function cabeTudo(){cabe(document.querySelector('#esq .atc .lst'));cabe(document
 function cartao(cls,titulo,badge,cb){var c=el('section','card '+(cls||''));if(titulo==null)return c;var h=el('div','h');h.appendChild(document.createTextNode(titulo));if(badge!=null){h.appendChild(el('span','n'+(cb?' c':''),badge));}c.appendChild(h);return c;}
 function linhaBot(nome,t1,t2,dir){var it=el('div','it');it.appendChild(mini(nome,30));var tx=el('div','tx');tx.appendChild(el('div','nm',t1));if(t2)tx.appendChild(el('div','ac',t2));it.appendChild(tx);
  if(dir)it.appendChild(dir);it.addEventListener('click',function(){irAndar(bot(nome).team||SEM,nome);});return it;}
-function topo(todos){var cnt={working:0,waiting_user:0,error:0,resto:0};todos.forEach(function(n){var s=stt(n);if(cnt[s]!=null)cnt[s]++;else cnt.resto++;});
+function topo(todos){var cnt={working:0,waiting_user:0,error:0,resto:0};todos.forEach(function(n){var s=stt(n);if(s==='waiting_user'&&!contaComoEsperando(n,s)){cnt.resto++;return;}if(cnt[s]!=null)cnt[s]++;else cnt.resto++;});
  var ct=$('contas');ct.replaceChildren();
  [['working',cnt.working,'trabalhando'],['waiting_user',cnt.waiting_user,'esperando'],['error',cnt.error,cnt.error===1?'erro':'erros'],['idle',cnt.resto,'descansando']].forEach(function(c){
   var s=el('span',c[1]>0&&c[0]!=='idle'?'on-'+c[0]:null);var d=el('i','dot');d.style.background=COR_ST[c[0]];s.appendChild(d);s.appendChild(el('b',null,c[1]));s.appendChild(document.createTextNode(c[2]));ct.appendChild(s);});
@@ -877,16 +883,19 @@ function faixaErro(todos){var box=$('errs');box.replaceChildren();var es=todos.f
   var lk=linkChat(n,'go','Abrir chat');if(!lk){lk=el('button','go','Ver bot');lk.type='button';lk.addEventListener('click',function(){irAndar(b.team||SEM,n);});}r.appendChild(lk);box.appendChild(r);});
  if(es.length>3){var mais=el('div','err');mais.appendChild(el('div','tx','+ '+(es.length-3)+' bots com erro'));box.appendChild(mais);}}
 function esquerda(todos,ts){var esq=$('esq');esq.replaceChildren();
- var esp=todos.filter(function(n){return stt(n)==='waiting_user';}).sort(function(x,y){return Date.parse(bot(x).status_at||0)-Date.parse(bot(y).status_at||0);});
- var c1=cartao('precisa'+(esp.length?' alerta':''),'Precisa de você',esp.length);
- esp.forEach(function(n){var b=bot(n);c1.appendChild(linhaBot(n,n,b.step||'sem pedido registrado',linkChat(n,'bt')));});
- if(!esp.length){var ok=el('div','ok-linha');ok.appendChild(el('i',null,'✓'));ok.appendChild(document.createTextNode('Ninguém esperando por você.'));c1.appendChild(ok);}
- var pr=parados(todos.map(function(n){return {nome:n,status:stt(n),status_at:bot(n).status_at};}),Date.now(),PARADO_H);
+ var conf=conferencias(todos.map(function(n){var b=bot(n);return {nome:n,status:stt(n),step:b.step,status_at:b.status_at};}),st.handoffs||[]);
+ var c1=cartao('precisa'+(conf.length?' alerta':''),'Na mesa do Ademir',conf.length);
+ conf.forEach(function(p){var d=p.at?dur(p.at):'',quando=!p.at?'':(!d||d==='0 min')?'agora':'há '+d;
+  var it=linhaBot(p.nome,p.nome,p.texto,linkChat(p.nome,'bt'));
+  if(quando){var tx=it.querySelector('.tx');if(tx)tx.appendChild(el('div','quando',quando));}
+  it.title=p.nome+' — '+p.texto+(quando?' — '+quando:'');c1.appendChild(it);});
+ if(!conf.length){var ok=el('div','ok-linha');ok.appendChild(el('i',null,'✓'));ok.appendChild(document.createTextNode('Nada aguardando sua conferência'));c1.appendChild(ok);}
+ var pr=parados(todos.filter(function(n){return contaComoEsperando(n,stt(n));}).map(function(n){return {nome:n,status:stt(n),status_at:bot(n).status_at};}),Date.now(),PARADO_H);
  if(pr.length){var sb=el('div','sub12'),sh=el('div','sh','PARADO HÁ +'+PARADO_H+'H');sh.appendChild(el('span',null,'pode estar desatualizado'));sb.appendChild(sh);
   pr.forEach(function(p){var r=el('div','sr'),nm=el('span','nm',p.nome.replace(/ ANA$/,''));nm.title=p.nome;r.appendChild(nm);var bar=el('span','bar'),i=el('i');i.style.width=p.pct+'%';bar.appendChild(i);r.appendChild(bar);r.appendChild(el('span','tm',p.label));sb.appendChild(r);});c1.appendChild(sb);}
  esq.appendChild(c1);
  var a=cartao('noshrink','Andares');ts.forEach(function(t,i){var r=el('div','andar'+(t.nome===andarSel?' sel':''));r.appendChild(el('span','n',i+1));r.appendChild(el('span','nm',t.nome));
-  var q={working:0,waiting_user:0,error:0};t.bots.forEach(function(n){var s=stt(n);if(q[s]!=null)q[s]++;});
+  var q={working:0,waiting_user:0,error:0};t.bots.forEach(function(n){var s=stt(n);if(s==='waiting_user'){if(contaComoEsperando(n,s))q.waiting_user++;}else if(q[s]!=null)q[s]++;});
   if(q.waiting_user){var tw=el('span','tag w',q.waiting_user+' ?');tw.title=q.waiting_user+' esperando por mim';r.appendChild(tw);}
   if(q.error){var te=el('span','tag e',q.error+' !');te.title=q.error+' com erro';r.appendChild(te);}
   if(q.working){var tt=el('span','tag t',String(q.working));tt.title=q.working+' trabalhando';r.appendChild(tt);}
@@ -989,7 +998,7 @@ function orgModelo(){if(!orgDados)return null;var roster=st.roster||[],bots=st.b
 function orgForaRoster(row){var p=orgBot(row);return !p||(st.roster||[]).indexOf(p)<0;}
 function orgSelecionado(row){var p=orgBot(row);return orgSelFora?row===orgSelFora:(!!p&&p===botSel);}
 function orgClica(row){var p=orgBot(row);if(p&&!orgForaRoster(row)){orgSelFora=null;botSel=p;}else{orgSelFora=row;}desenhar();}
-function orgNo(row,cls,px){var m=orgMod,p=orgBot(row),b=p?bot(p):{},s=p?stt(p):'none',lin=m.linha[row]||{},foraN=!m.linha[row];
+function orgNo(row,cls,px){var m=orgMod,p=orgBot(row),b=p?bot(p):{},s=p?stVis(p):'none',lin=m.linha[row]||{},foraN=!m.linha[row];
  var r=el('div','nd s-'+s+(cls?' '+cls:'')+(orgForaRoster(row)&&!foraN?' fora':'')+(foraN?' nonotion':'')+(orgSelecionado(row)?' sel':''));r.setAttribute('data-row',row);
  var av=el('div','av');av.appendChild(boneco(p||row,b,px||28));av.appendChild(el('i','sd'));
  var t=el('div','t'),nm=el('div','n',nomeCurto(row));nm.title=row;t.appendChild(nm);
@@ -1004,8 +1013,8 @@ function orgFonteTxt(){var d=orgDados,dd=dm(d.em).slice(0,5);
  if(d.fonte==='cache')return 'quem reporta a quem · dados do Notion de '+hora(d.em)+' (cache)';
  return 'quem reporta a quem · fonte: Notion “Organograma ANA”, '+dd;}
 function orgConta(){var c={working:0,waiting_user:0},n=orgNos.filter(function(x){return x.row!=='';});
- n.forEach(function(x){var p=orgBot(x.row),s=p?stt(p):'none';if(c[s]!=null)c[s]++;});return c;}
-function orgStatus(){orgNos.forEach(function(x){var p=orgBot(x.row),s=p?stt(p):'none',e=x.el;
+ n.forEach(function(x){var p=orgBot(x.row),s=p?stt(p):'none';if(s==='waiting_user'){if(p&&contaComoEsperando(p,s))c.waiting_user++;}else if(c[s]!=null)c[s]++;});return c;}
+function orgStatus(){orgNos.forEach(function(x){var p=orgBot(x.row),s=p?stVis(p):'none',e=x.el;
   ['working','waiting_user','error','idle','done','none'].forEach(function(k){e.classList.toggle('s-'+k,k===s);});e.classList.toggle('sel',orgSelecionado(x.row));});
  if(orgResumo){var c=orgConta();orgResumo.t.textContent=c.working;orgResumo.e.textContent=c.waiting_user;}}
 function orgLinhas(){var box=$('org'),root=box.querySelector('.oi'),svg=orgRefs.svg,m=orgMod;if(!root||!svg||!m)return;svg.replaceChildren();var NS2=NS,cy='#899BA3',pu='#899BA3';
@@ -1086,7 +1095,7 @@ function orgCardInfo(dir,row){var m=orgMod;if(!m||!row)return;var no=m.idx[row],
 function tabela(todos){var w=$('lista'),ro=w.querySelector('.rol'),topo=ro?ro.scrollTop:0;w.replaceChildren();var PRI={error:0,waiting_user:1,working:2},ord=todos.slice().sort(function(a,b){var pa=PRI[stt(a)]!=null?PRI[stt(a)]:3,pb=PRI[stt(b)]!=null?PRI[stt(b)]:3;return pa-pb||a.localeCompare(b,'pt-BR');});
  var h=el('div','h','Todos os bots');h.appendChild(el('span','n c',todos.length));w.appendChild(h);var rol=el('div','rol'),tb=el('table','tabela'),th=el('thead'),tr=el('tr');
  ['Bot','Andar','Status','Há','Passo atual',''].forEach(function(c){tr.appendChild(el('th',null,c));});th.appendChild(tr);tb.appendChild(th);var body=el('tbody');
- var par=parados(todos.map(function(n){return {nome:n,status:stt(n),status_at:bot(n).status_at};}),Date.now(),PARADO_H),vel={};par.forEach(function(p){vel[p.nome]=p.label;});
+ var par=parados(todos.filter(function(n){return contaComoEsperando(n,stt(n));}).map(function(n){return {nome:n,status:stt(n),status_at:bot(n).status_at};}),Date.now(),PARADO_H),vel={};par.forEach(function(p){vel[p.nome]=p.label;});
  ord.forEach(function(n){var b=bot(n),s=stt(n),r=el('tr','lin'+(n===botSel?' sel':'')),c1=el('td','nome'),nd=el('div');nd.appendChild(mini(n,28));nd.appendChild(el('span',null,n));c1.appendChild(nd);r.appendChild(c1);
   r.appendChild(el('td','num',b.team||SEM));var c3=el('td'),sp=el('span','sp s-'+s);sp.appendChild(el('i'));sp.appendChild(document.createTextNode(NOME_ST[s]));c3.appendChild(sp);r.appendChild(c3);
   var c4=el('td','num',b.status_at?dur(b.status_at):'—');if(vel[n])c4.appendChild(el('span','velho12','+'+PARADO_H+'h'));r.appendChild(c4);
@@ -1095,7 +1104,7 @@ function tabela(todos){var w=$('lista'),ro=w.querySelector('.rol'),topo=ro?ro.sc
  tb.appendChild(body);rol.appendChild(tb);w.appendChild(rol);rol.scrollTop=topo;}
 function centro(andar,ts,todos){var mapa=aba==='mapa';mostra('cena',mapa);mostra('tagbar',mapa);mostra('leg',mapa);mostra('lista',aba==='lista');mostra('org',aba==='org');mostra('quadro',aba==='quadro');
  if(aba==='quadro'){qLoad();quadroDesenha();geo=null;return;}if(aba==='lista'){tabela(todos);geo=null;return;}if(aba==='org'){geo=null;orgLoad();orgDesenha();return;}
- var tb=$('tagbar');tb.replaceChildren();var idx=ts.indexOf(andar),na=andar.bots.filter(function(n){return sentaNaMesa(stt(n));}).length;
+ var tb=$('tagbar');tb.replaceChildren();var idx=ts.indexOf(andar),na=andar.bots.filter(function(n){return sentaNaMesa(stt(n),n);}).length;
  tb.appendChild(el('span','a','Andar '+(idx+1)+' · '+andar.nome));tb.appendChild(el('span','chip',andar.bots.length+' bots'));tb.appendChild(el('span','chip c1',na+' na mesa'));tb.appendChild(el('span','chip c2',(andar.bots.length-na)+' na copa'));
  var hc=el('span');hc.id='hochips';hc.className='hochips';tb.appendChild(hc);cena(andar.bots);}
 function desenhar(){
@@ -1103,12 +1112,12 @@ function desenhar(){
  if(!ts.some(function(t){return t.nome===andarSel;}))andarSel=ts.length?ts[0].nome:null;
  var andar=ts.filter(function(t){return t.nome===andarSel;})[0]||{nome:'',bots:[]};
  if(botSel&&todos.indexOf(botSel)<0)botSel=null;if(neon&&andar.bots.indexOf(neon)<0)neon=null;
- if(!botSel||(aba==='mapa'&&andar.bots.indexOf(botSel)<0)){botSel=andar.bots.filter(function(n){return stt(n)==='waiting_user';})[0]||andar.bots.filter(function(n){return stt(n)==='working';})[0]||andar.bots[0]||null;}
+ if(!botSel||(aba==='mapa'&&andar.bots.indexOf(botSel)<0)){var pref=conferencias(andar.bots.map(function(n){var b=bot(n);return {nome:n,status:stt(n),step:b.step,status_at:b.status_at};}),st.handoffs||[]);botSel=(pref[0]&&pref[0].nome)||andar.bots.filter(function(n){return contaComoEsperando(n,stt(n));})[0]||andar.bots.filter(function(n){return stt(n)==='working';})[0]||andar.bots[0]||null;}
  if(botSel&&andar.bots.indexOf(botSel)<0){var ob=bot(botSel).team||SEM;if(ts.some(function(t){return t.nome===ob;}))andarSel=ob;andar=ts.filter(function(t){return t.nome===andarSel;})[0]||andar;}
  topo(todos);faixaErro(todos);esquerda(todos,ts);direita(todos,andar);centro(andar,ts,todos);
  cabeTudo();}
 // botão "Resolvido": 1º clique pede confirmação, 2º envia POST /api/resolve (cookie + mesma origem)
-function botaoResolver(nome){var bt=el('button','resolver','✓ Resolvido'),conf=false,tm=0;bt.type='button';bt.title='Marca que você já respondeu: o bot sai de "Precisa de você" e fica descansando.';
+function botaoResolver(nome){var bt=el('button','resolver','✓ Resolvido'),conf=false,tm=0;bt.type='button';bt.title='Marca que você já conferiu: o bot sai da espera e fica descansando.';
  bt.addEventListener('click',function(ev){ev.stopPropagation();if(bt.disabled)return;
   if(!conf){conf=true;bt.classList.add('conf');bt.textContent='Confirmar: já resolvi';tm=setTimeout(function(){conf=false;bt.classList.remove('conf');bt.textContent='✓ Resolvido';},5000);return;}
   clearTimeout(tm);bt.disabled=true;bt.textContent='Salvando…';
@@ -1163,5 +1172,5 @@ export function panelPage(nonce: string): string {
 <div class="org" id="org" hidden></div>
 <div id="quadro" hidden></div></section>
 <aside id="dir"></aside></main></div>
-<script nonce="${nonce}">var floorOrder=${floorOrder.toString()};var frescor=${frescor.toString()};var elevSeta=${elevSeta.toString()};var rotaEscritorio=${rotaEscritorio.toString()};var trajeto=${trajeto.toString()};var mudouSentado=${mudouSentado.toString()};var parados=${parados.toString()};var sentaNaMesa=${sentaNaMesa.toString()};var distribuiCopa=${distribuiCopa.toString()};var nivelBackup=${nivelBackup.toString()};var posicionaRotulo=${posicionaRotulo.toString()};var orgArvore=${orgArvore.toString()};var orgCasa=${orgCasa.toString()};var cargoCurto=${cargoCurto.toString()};var nomeCurto=${nomeCurto.toString()};var orgNovo=${orgNovo.toString()};var casaBotQuadro=${casaBotQuadro.toString()};${CLIENT}</script></body></html>`;
+<script nonce="${nonce}">var floorOrder=${floorOrder.toString()};var frescor=${frescor.toString()};var elevSeta=${elevSeta.toString()};var rotaEscritorio=${rotaEscritorio.toString()};var trajeto=${trajeto.toString()};var mudouSentado=${mudouSentado.toString()};var parados=${parados.toString()};var sentaNaMesa=${sentaNaMesa.toString()};var contaComoEsperando=${contaComoEsperando.toString()};var conferencias=${conferencias.toString()};var distribuiCopa=${distribuiCopa.toString()};var nivelBackup=${nivelBackup.toString()};var posicionaRotulo=${posicionaRotulo.toString()};var orgArvore=${orgArvore.toString()};var orgCasa=${orgCasa.toString()};var cargoCurto=${cargoCurto.toString()};var nomeCurto=${nomeCurto.toString()};var orgNovo=${orgNovo.toString()};var casaBotQuadro=${casaBotQuadro.toString()};${CLIENT}</script></body></html>`;
 }

@@ -32,9 +32,71 @@ export function parados(
   return out;
 }
 
-/** Quem trabalha, espera por você ou está com erro senta à mesa; o resto descansa na copa. */
-export function sentaNaMesa(status: string | null | undefined): boolean {
+/**
+ * Quem trabalha, espera por você ou está com erro senta à mesa; o resto descansa na copa.
+ * "Ademir Gomes" é a mesa de conferência do dono: fica sentado seja qual for o status
+ * (idle, done, waiting_user…), para não ir para a copa.
+ */
+export function sentaNaMesa(status: string | null | undefined, nome?: string | null): boolean {
+  if (nome === "Ademir Gomes") return true;
   return status === "working" || status === "waiting_user" || status === "error";
+}
+
+/**
+ * waiting_user que entra na conta de "esperando" (pílula, andar, parado há +12h).
+ * O próprio Ademir não entra: o waiting_user dele só segura a cadeira da mesa.
+ */
+export function contaComoEsperando(nome: string, status: string | null | undefined): boolean {
+  return status === "waiting_user" && nome !== "Ademir Gomes";
+}
+
+export interface Conferencia {
+  nome: string;
+  /** O que conferir: o texto depois de "Na mesa do Ademir:", ou o task do handoff se o step não diz. */
+  texto: string;
+  /** Quando o bot entrou em waiting_user. A lista dura enquanto esse status durar. */
+  at: string | null;
+}
+
+/**
+ * Atividades aguardando a conferência do Ademir.
+ *
+ * Fonte da lista: bots em waiting_user cujo step começa por "Na mesa do Ademir:".
+ * Isso fica no estado do bot (e no arquivo) até ele ir para done/idle ou alguém clicar em Resolvido.
+ *
+ * Handoff com to "Ademir Gomes" NÃO coloca ninguém na lista. Passagem de tarefa só vive
+ * 10 min em memória e não é gravada; se a lista dependesse dela, esvaziava com a pendência
+ * ainda de pé. O task do handoff só entra como texto quando o step tem o prefixo e não
+ * diz o que conferir. O próprio Ademir nunca entra, mesmo que o step dele tenha o prefixo.
+ * Mais antigo primeiro.
+ */
+export function conferencias(
+  bots: { nome: string; status?: string | null; step?: string | null; status_at?: string | null }[],
+  handoffs?: { from?: string | null; to?: string | null; task?: string | null }[] | null,
+): Conferencia[] {
+  var pref = "Na mesa do Ademir:";
+  var tarefa: Record<string, string> = {};
+  (handoffs || []).forEach(function (h) {
+    if (!h || h.to !== "Ademir Gomes" || !h.from || !h.task) return;
+    if (!tarefa[h.from]) tarefa[h.from] = h.task;
+  });
+  var out: Conferencia[] = [];
+  bots.forEach(function (b) {
+    if (!b || b.nome === "Ademir Gomes" || b.status !== "waiting_user") return;
+    var step = b.step || "";
+    if (step.indexOf(pref) !== 0) return;
+    var resto = step.slice(pref.length).replace(/^\s+/, "");
+    var texto = resto || tarefa[b.nome] || "conferência";
+    out.push({ nome: b.nome, texto: texto, at: b.status_at || null });
+  });
+  out.sort(function (a, b) {
+    var ta = a.at ? Date.parse(a.at) : NaN;
+    var tb = b.at ? Date.parse(b.at) : NaN;
+    if (isNaN(ta)) ta = Infinity;
+    if (isNaN(tb)) tb = Infinity;
+    return ta - tb || (a.nome < b.nome ? -1 : a.nome > b.nome ? 1 : 0);
+  });
+  return out;
 }
 
 /**
