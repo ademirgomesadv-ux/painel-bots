@@ -27,6 +27,16 @@ test("sem atributo style nem recurso externo (CSP com nonce, sem CDN)", () => {
   assert.ok(!html.includes("onclick="), "handler inline");
 });
 
+test("árvore de Natal fica até 30/12/2026 e some em 31/12/2026 00:00 -03:00, num instante absoluto", () => {
+  assert.match(html, /Date\.parse\('2026-12-31T00:00:00-03:00'\)/);
+  assert.match(html, /function mostraNatal\(\)\{return Date\.now\(\)<NATAL_ATE;\}/);
+  assert.match(html, /if\(!mostraNatal\(\)\)return;presentesNatal/);
+  const corte = Date.parse("2026-12-31T00:00:00-03:00");
+  assert.equal(corte, Date.UTC(2026, 11, 31, 3, 0, 0));
+  assert.ok(Date.parse("2026-12-30T23:59:59-03:00") < corte);
+  assert.equal(Date.parse("2026-12-31T00:00:00-03:00"), corte);
+});
+
 test("abas MAPA/LISTA/ORGANOGRAMA nunca encolhem (flex:none) e a barra do topo compacta antes de cortar", () => {
   assert.match(html, /\.abas\{display:flex;flex:none;/);
   assert.match(html, /@media \(max-width:1800px\)\{#topo\{gap:12px/);

@@ -53,7 +53,7 @@ test("copa: lugar estável, quem chega pega o menor livre e passando do total vi
 const html = panelPage("nonce-ana");
 
 test("topbar: logo, título, Ao vivo, pílulas, abas MAPA | LISTA | ORGANOGRAMA e Sair", () => {
-  for (const s of ["A NOVA<b>ADVOCACIA</b>", "PAINEL DOS BOTS", 'id="vivotxt"', 'id="contas"', 'data-aba="mapa">MAPA', 'data-aba="lista">LISTA', 'data-aba="org">ORGANOGRAMA', 'action="/logout"'])
+  for (const s of ['src="/marca/simbolo-branco.png"', "ADEMIR GOMES", "Painel dos Bots", 'id="vivotxt"', 'id="contas"', 'data-aba="mapa">MAPA', 'data-aba="lista">LISTA', 'data-aba="org">ORGANOGRAMA', 'action="/logout"'])
     assert.ok(html.includes(s), "faltou " + s);
 });
 
@@ -78,12 +78,15 @@ test("coluna direita e aba LISTA existem; LISTA usa os mesmos dados do estado", 
   assert.ok(html.includes("linkChat(botSel,'cta','Abrir chat')"));
 });
 
-test("paleta ANA: Deep Space, cyan, purple, gold, neural white, erro #FF3B6B; sem fundo claro", () => {
+test("paleta Ademir Gomes: azul do escritório, dourado de destaque, verde/vermelho de status; sem fundo claro", () => {
   const css = html.slice(html.indexOf("<style"), html.indexOf("</style>"));
-  for (const c of ["#050811", "#00F0FF", "#6366F1", "#D4AF37", "#FAFBFF", "#FF3B6B"]) assert.ok(css.includes(c), "faltou " + c);
-  assert.match(css, /--bg:#050811/);
+  for (const c of ["#002538", "#001A28", "#0A3247", "#1C4760", "#899BA3", "#C9A961", "#3FB68B", "#D9534F", "#FFFFFF"])
+    assert.ok(css.includes(c), "faltou " + c);
+  assert.match(css, /--bg:#002538/);
+  assert.match(css, /--go:#C9A961/);
+  assert.match(css, /--waiting_user:#C9A961/);
   assert.doesNotMatch(css, /background:\s*(?:#fff\b|#ffffff\b|#e9ecf1|white)/i, "fundo claro");
-  for (const f of ["Orbitron", "Inter", "JetBrains Mono"]) assert.ok(css.includes(f), "faltou fonte " + f);
+  for (const f of ["Montserrat", "Inter", "JetBrains Mono"]) assert.ok(css.includes(f), "faltou fonte " + f);
 });
 
 test("identidade dos bots: forma e cor do look e a foto de /avatar/<nome> continuam", () => {
@@ -96,9 +99,10 @@ test("mapa: mesa com cadeira, copa para quem descansa e rótulo fixo só de trab
     assert.ok(html.includes(s), "faltou " + s);
 });
 
-test("login também no visual ANA e sem fundo claro", () => {
+test("login também na identidade do escritório e sem fundo claro", () => {
   const l = loginPage("n", "chave errada");
-  assert.ok(l.includes("chave errada") && l.includes('class="login glass"') && l.includes("#050811"));
+  assert.ok(l.includes("chave errada") && l.includes('class="login glass"') && l.includes("#002538"));
+  assert.ok(l.includes('src="/marca/logo-completa-branca.png"'));
 });
 
 let server: http.Server;
@@ -112,8 +116,8 @@ after(async () => {
   await new Promise<void>((r) => server.close(() => r()));
 });
 
-test("fontes: servidas pelo próprio serviço (woff2, só as 3 da lista) e a CSP libera font-src 'self' e nada de fora", async () => {
-  for (const f of ["orbitron", "inter", "jetbrains-mono"]) {
+test("fontes e a marca: servidas pelo próprio serviço, e a CSP libera só 'self'", async () => {
+  for (const f of ["orbitron", "inter", "jetbrains-mono", "montserrat"]) {
     const r = await fetch(`${base}/fonts/${f}.woff2`);
     assert.equal(r.status, 200, f);
     assert.equal(r.headers.get("content-type"), "font/woff2");
@@ -122,6 +126,13 @@ test("fontes: servidas pelo próprio serviço (woff2, só as 3 da lista) e a CSP
   }
   for (const rota of ["/fonts/../package.json", "/fonts/%2e%2e/package.json", "/fonts/outra.woff2", "/fonts/inter.woff2.map"])
     assert.equal((await fetch(`${base}${rota}`)).status, 404, rota);
+  const marca = await fetch(`${base}/marca/simbolo-branco.png`);
+  assert.equal(marca.status, 200);
+  assert.equal(marca.headers.get("content-type"), "image/png");
+  const png = Buffer.from(await marca.arrayBuffer());
+  assert.equal(png.subarray(0, 8).toString("hex"), "89504e470d0a1a0a");
+  assert.equal((await fetch(`${base}/marca/logo-completa-branca.png`)).status, 200);
+  assert.equal((await fetch(`${base}/marca/outra.png`)).status, 404);
   const csp = (await fetch(`${base}/`)).headers.get("content-security-policy") ?? "";
   assert.match(csp, /font-src 'self'/);
   assert.match(csp, /default-src 'none'/);

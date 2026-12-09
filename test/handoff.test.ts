@@ -149,7 +149,7 @@ test("status continua igual (step cortado em 80 com …)", () => {
 
 test("painel desenha a passagem como linha ciano→roxo com seta por ~8 s, sem animar as que já estavam na página", () => {
   const html = panelPage("n");
-  for (const s of ["handoffs", "vistos", "HANDOFF_MS=8000", "function linhaHo(", "function novasPassagens(", "lin(defs,'ho','#00F0FF','#6366F1',1,0)", "class:'fluxo'", "RM.matches"])
+  for (const s of ["handoffs", "vistos", "HANDOFF_MS=8000", "function linhaHo(", "function novasPassagens(", "lin(defs,'ho','#899BA3','#FFFFFF',1,0)", "class:'fluxo'", "RM.matches"])
     assert.ok(html.includes(s), "faltou " + s);
   // 1ª carga: só registra os ids (não anima as antigas); depois só as novas entram
   assert.match(html, /if\(vistos===null\)\{vistos=ids;return;\}/);
