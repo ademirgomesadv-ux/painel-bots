@@ -37,6 +37,16 @@ test("árvore de Natal fica até 30/12/2026 e some em 31/12/2026 00:00 -03:00, n
   assert.equal(Date.parse("2026-12-31T00:00:00-03:00"), corte);
 });
 
+test("rótulos dos três cards de números ficam dentro do próprio card", () => {
+  assert.match(script, /\[\[rec\.length,'passos'\],\[\(b\.routines\|\|\[\]\)\.length,'rotinas'\],\[vcons,'consumo'\]\]/);
+  assert.ok(!script.includes("'passos recentes'"), "rótulo longo volta a invadir o card vizinho");
+  const css = html.slice(html.indexOf("<style"), html.indexOf("</style>"));
+  assert.match(css, /\.mt\{[^}]*grid-template-columns:repeat\(3,minmax\(0,1fr\)\)/);
+  assert.match(css, /\.mt div\{[^}]*min-width:0[^}]*overflow:hidden/);
+  assert.match(css, /\.mt span\{[^}]*overflow:hidden[^}]*text-overflow:ellipsis[^}]*white-space:nowrap/);
+  assert.doesNotMatch(css, /\.mt span\{[^}]*overflow:visible/);
+});
+
 test("abas MAPA/LISTA/ORGANOGRAMA nunca encolhem (flex:none) e a barra do topo compacta antes de cortar", () => {
   assert.match(html, /\.abas\{display:flex;flex:none;/);
   assert.match(html, /@media \(max-width:1800px\)\{#topo\{gap:12px/);
